@@ -35,7 +35,6 @@ jobs:
       - name: Build Docker image
         run: |
           docker build --no-cache \
-            --target RUN_IMAGE \
             -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.BUILD_VERSION }} \
             -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.BUILD_VERSION_LATEST }} \
             --build-arg BUILD_VERSION=${{ env.BUILD_VERSION }} .
