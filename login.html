@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deadman Switch · Login</title>
+<style>
+  :root {
+    --bg:      #0d0d14;
+    --surface: #13131e;
+    --border:  #252535;
+    --accent:  #b8966a;
+    --dim:     #555570;
+    --text:    #ddd8cc;
+    --danger:  #b85555;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card {
+    width: 360px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 2.5rem 2rem;
+    position: relative;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 15%; right: 15%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .glyph {
+    font-size: 2rem;
+    text-align: center;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+    letter-spacing: 0.3em;
+  }
+  .label {
+    text-align: center;
+    font-size: 0.6rem;
+    color: var(--dim);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.4rem;
+  }
+  input[type="password"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    font-size: 0.95rem;
+    padding: 0.65rem 0.8rem;
+    outline: none;
+    letter-spacing: 0.15em;
+    transition: border-color 0.15s;
+  }
+  input[type="password"]:focus { border-color: var(--accent); }
+
+  button {
+    margin-top: 1.2rem;
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Courier New', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 0.7rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: rgba(184,150,106,0.1); }
+
+  .error {
+    margin-top: 0.8rem;
+    font-size: 0.65rem;
+    color: var(--danger);
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="glyph">† ∞ †</div>
+  <div class="label">digital legacy &middot; access</div>
+  <form method="POST" action="/login">
+    <label class="field-label" for="pw">Password</label>
+    <input type="password" id="pw" name="password" autofocus autocomplete="current-password">
+    <button type="submit">Enter</button>
+  </form>
+  <div id="err" class="error" style="display:none">Wrong password.</div>
+</div>
+<script>
+  if (location.search.includes('err=1'))
+    document.getElementById('err').style.display = 'block';
+</script>
+</body>
+</html>

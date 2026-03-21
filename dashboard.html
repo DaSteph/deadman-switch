@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deadman Switch · Dashboard</title>
+<style>
+  :root {
+    --bg:       #0d0d14;
+    --surface:  #13131e;
+    --surface2: #1a1a28;
+    --border:   #252535;
+    --accent:   #b8966a;
+    --dim:      #555570;
+    --text:     #ddd8cc;
+    --warn:     #c8992a;
+    --danger:   #b85555;
+    --ok:       #5a9a6a;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+  }
+
+  /* ── Nav ── */
+  nav {
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { font-size: 0.7rem; letter-spacing: 0.3em; color: var(--accent); text-transform: uppercase; }
+  .nav-right { display: flex; gap: 1.2rem; align-items: center; }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 6px var(--ok);
+    display: inline-block;
+  }
+  .status-dot.warn   { background: var(--warn);   box-shadow: 0 0 6px var(--warn); }
+  .status-dot.danger { background: var(--danger);  box-shadow: 0 0 6px var(--danger); }
+  .logout {
+    font-size: 0.6rem; letter-spacing: 0.15em; color: var(--dim);
+    text-decoration: none; text-transform: uppercase;
+  }
+  .logout:hover { color: var(--text); }
+
+  /* ── Layout ── */
+  main {
+    max-width: 680px;
+    margin: 3rem auto;
+    padding: 0 1.2rem;
+  }
+
+  /* ── Timer block ── */
+  .timer-block {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .timer-header {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 1.2rem;
+  }
+
+  .time-remaining {
+    font-size: 3rem;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+    transition: color 0.5s;
+  }
+  .time-remaining.warn   { color: var(--warn); }
+  .time-remaining.danger { color: var(--danger); }
+
+  .time-sub {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    height: 3px;
+    background: var(--border);
+    margin-bottom: 1.2rem;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--ok);
+    transition: width 0.5s ease, background 0.5s;
+  }
+  .progress-fill.warn   { background: var(--warn); }
+  .progress-fill.danger { background: var(--danger); }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.55rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Info grid ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .info-cell {
+    background: var(--surface2);
+    padding: 0.9rem 1rem;
+  }
+  .info-cell .k {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .info-cell .v {
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  /* ── Status message ── */
+  .msg {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 1rem 1.2rem;
+    font-size: 0.72rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    color: var(--dim);
+  }
+  .msg.warn   { border-color: var(--warn);   color: var(--warn); }
+  .msg.danger { border-color: var(--danger);  color: var(--danger); }
+  .msg.ok     { border-color: var(--ok);      color: var(--ok); }
+
+  /* ── Files section ── */
+  .files-header {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.8rem;
+  }
+  .file-list {
+    list-style: none;
+    margin-bottom: 1.5rem;
+  }
+  .file-item {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0.7rem 1rem;
+    margin-bottom: -1px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .file-name {
+    font-size: 0.75rem;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+  .file-download {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--danger);
+    transition: opacity 0.15s;
+  }
+  .file-download:hover { opacity: 0.7; }
+  .file-download.locked {
+    color: var(--dim);
+    pointer-events: none;
+  }
+  .no-files {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 1rem 1.2rem;
+    font-size: 0.7rem;
+    color: var(--dim);
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .lock-note {
+    font-size: 0.58rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    text-align: center;
+  }
+
+  /* ── Spinner ── */
+  #loading {
+    text-align: center;
+    color: var(--dim);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    padding: 4rem 0;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">† Deadman Switch</span>
+  <div class="nav-right">
+    <span class="status-dot" id="navDot"></span>
+    <a class="logout" href="/logout">Logout</a>
+  </div>
+</nav>
+
+<main>
+  <div id="loading">Loading status ...</div>
+  <div id="content" style="display:none">
+
+    <div class="timer-block">
+      <div class="timer-header">Time remaining until release</div>
+      <div class="time-remaining" id="timeRemaining">—</div>
+      <div class="time-sub">Days &nbsp;·&nbsp; Hours</div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-labels">
+        <span>Start</span>
+        <span id="warnLabel">—</span>
+        <span id="expireLabel">—</span>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-cell">
+        <div class="k">Days elapsed</div>
+        <div class="v" id="elapsedDays">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="k">Expires after</div>
+        <div class="v" id="expireDays">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="k">Warning after</div>
+        <div class="v" id="warnDays">—</div>
+      </div>
+      <div class="info-cell">
+        <div class="k">Encrypted files</div>
+        <div class="v" id="fileCount">—</div>
+      </div>
+    </div>
+
+    <div class="msg" id="statusMsg"></div>
+
+    <div class="files-header">Files</div>
+    <div id="fileSection"></div>
+    <div class="lock-note" id="lockNote"></div>
+
+  </div>
+</main>
+
+<script>
+async function loadStatus() {
+  try {
+    const r = await fetch('/api/status');
+    if (!r.ok) { location.href = '/'; return; }
+    const s = await r.json();
+    render(s);
+  } catch(e) {
+    document.getElementById('loading').textContent = 'Connection error.';
+  }
+}
+
+function render(s) {
+  document.getElementById('loading').style.display  = 'none';
+  document.getElementById('content').style.display  = 'block';
+
+  // Time remaining display
+  const rem = document.getElementById('timeRemaining');
+  rem.textContent = s.expired
+    ? '00d · 00h'
+    : `${String(s.remDays).padStart(2,'0')}d · ${String(s.remHours).padStart(2,'0')}h`;
+
+  // Color state
+  const state = s.expired ? 'danger' : s.inWarn ? 'warn' : '';
+  rem.className = 'time-remaining ' + state;
+
+  const fill = document.getElementById('progressFill');
+  fill.style.width   = s.pct + '%';
+  fill.className = 'progress-fill ' + state;
+
+  const dot = document.getElementById('navDot');
+  dot.className = 'status-dot ' + state;
+
+  // Labels
+  document.getElementById('warnLabel').textContent   = `Warning: ${s.warnDays}d`;
+  document.getElementById('expireLabel').textContent = `Expire: ${s.expireDays}d`;
+
+  // Info grid
+  document.getElementById('elapsedDays').textContent = s.elapsedDays + ' days';
+  document.getElementById('expireDays').textContent  = s.expireDays + ' days';
+  document.getElementById('warnDays').textContent    = s.warnDays + ' days';
+  document.getElementById('fileCount').textContent   = s.files.length === 0 ? 'None' : s.files.length;
+
+  // Status message
+  const msg = document.getElementById('statusMsg');
+  if (s.expired) {
+    msg.className = 'msg danger';
+    msg.textContent = 'Timer has expired. Files are now available for download. If this was a mistake, restart the container to reset.';
+  } else if (s.inWarn) {
+    msg.className = 'msg warn';
+    msg.textContent = `Warning phase active (${s.warnDays} days exceeded). Restart the container to reset the timer if you are still around.`;
+  } else {
+    msg.className = 'msg ok';
+    msg.textContent = 'Timer is running normally. Files are locked. No action required.';
+  }
+
+  // File list
+  const section = document.getElementById('fileSection');
+  const note = document.getElementById('lockNote');
+
+  if (s.files.length === 0) {
+    section.innerHTML = '<div class="no-files">No encrypted files found. Run encrypt-file.js to add files.</div>';
+    note.textContent = '';
+    return;
+  }
+
+  const ul = document.createElement('ul');
+  ul.className = 'file-list';
+  for (const f of s.files) {
+    const originalName = f.replace(/\.enc$/, '');
+    const li = document.createElement('li');
+    li.className = 'file-item';
+
+    const name = document.createElement('span');
+    name.className = 'file-name';
+    name.textContent = originalName;
+
+    const link = document.createElement('a');
+    link.className = 'file-download' + (s.expired ? '' : ' locked');
+    link.textContent = s.expired ? 'Download' : 'Locked';
+    if (s.expired) {
+      link.href = '/download/' + encodeURIComponent(f);
+    }
+
+    li.appendChild(name);
+    li.appendChild(link);
+    ul.appendChild(li);
+  }
+  section.innerHTML = '';
+  section.appendChild(ul);
+
+  note.textContent = s.expired
+    ? 'Files will be decrypted on download.'
+    : `Release in ${s.remDays} days and ${s.remHours} hours.`;
+}
+
+loadStatus();
+setInterval(loadStatus, 60_000);
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+services:
+  deadman:
+    build: .
+    container_name: deadman
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    environment:
+      # ── Required ──────────────────────────────────────────────────────────
+      # Generate both with: node hash-password.js
+      ADMIN_PASSWORD_HASH: "$2a$12$..."   # bcrypt hash of the admin password
+      ENC_SALT: "..."                     # 64 hex chars (32 bytes) for key derivation
+
+      # ── Timer (days) ──────────────────────────────────────────────────────
+      WARN_DAYS: "60"
+      EXPIRE_DAYS: "90"
+
+      # ── SMTP ──────────────────────────────────────────────────────────────
+      SMTP_HOST: "smtp.example.com"
+      SMTP_PORT: "587"
+      SMTP_USER: "you@example.com"
+      SMTP_PASS: "yourpassword"
+      SMTP_FROM: "you@example.com"
+
+      # ── Notifications ─────────────────────────────────────────────────────
+      NOTIFY_OWNER: "you@example.com"                    # your monitoring address
+      NOTIFY_HEIRS: "kid1@example.com,kid2@example.com"  # comma-separated
+
+      # ── App URL (used in email links) ─────────────────────────────────────
+      APP_URL: "https://your-server.example.com"
+
+      # ── Session ───────────────────────────────────────────────────────────
+      SESSION_SECRET: "change-this-to-random-string"
